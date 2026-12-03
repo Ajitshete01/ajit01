@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Departments{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">ORGANIZATION</p><h1>Departments</h1><p class="muted">Organize people into teams and functions.</p></div></div>
+<div class="split-layout">
+  <section class="panel"><div class="panel-heading"><div><h2>All departments</h2><p class="muted">{{ departments|length }} department{% if departments|length != 1 %}s{% endif %}</p></div></div>
+  {% if departments %}<div class="table-wrap"><table><thead><tr><th>Department</th><th>Description</th><th>Team members</th></tr></thead><tbody>{% for department in departments %}<tr><td class="strong">{{ department.name }}</td><td>{{ department.description or "—" }}</td><td><span class="badge">{{ department.employee_count }}</span></td></tr>{% endfor %}</tbody></table></div>{% else %}<div class="empty-state"><p>No departments created yet.</p></div>{% endif %}</section>
+  <section class="panel form-panel"><div class="panel-heading"><div><h2>New department</h2><p class="muted">Create a team or business function.</p></div></div>
+  <form method="post" class="stack-form"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><label>Department name<input name="name" required maxlength="100" value="{{ request.form.get('name', '') }}"></label><label>Description<textarea name="description" rows="4" maxlength="500">{{ request.form.get('description', '') }}</textarea></label><button class="button primary" type="submit">Add department</button></form></section>
+</div>
+{% endblock %}

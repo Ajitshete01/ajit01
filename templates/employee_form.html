@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}{% if employee %}Edit employee{% else %}Add employee{% endif %}{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">PEOPLE DIRECTORY</p><h1>{% if employee %}Edit employee{% else %}Add employee{% endif %}</h1><p class="muted">Add the profile details for your team member.</p></div><a class="button quiet" href="{{ url_for('employees') }}">← Back to employees</a></div>
+<section class="panel form-panel">
+{% if not departments %}<div class="notice error">Create a department before adding employees. <a href="{{ url_for('departments') }}">Go to departments →</a></div>{% endif %}
+<form method="post" class="form-grid">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <label>First name<input name="first_name" required maxlength="100" value="{{ employee.first_name if employee else request.form.get('first_name', '') }}"></label>
+  <label>Last name<input name="last_name" required maxlength="100" value="{{ employee.last_name if employee else request.form.get('last_name', '') }}"></label>
+  <label>Work email<input type="email" name="email" required maxlength="254" value="{{ employee.email if employee else request.form.get('email', '') }}"></label>
+  <label>Phone<input name="phone" maxlength="40" value="{{ employee.phone if employee else request.form.get('phone', '') }}"></label>
+  <label>Job title<input name="job_title" required maxlength="120" value="{{ employee.job_title if employee else request.form.get('job_title', '') }}"></label>
+  <label>Department<select name="department_id" required {% if not departments %}disabled{% endif %}><option value="">Select a department</option>{% for department in departments %}<option value="{{ department.id }}" {% if (employee and employee.department_id == department.id) or request.form.get('department_id')|int == department.id %}selected{% endif %}>{{ department.name }}</option>{% endfor %}</select></label>
+  <label>Hire date<input type="date" name="hire_date" required value="{{ employee.hire_date if employee else request.form.get('hire_date', today) }}"></label>
+  <label>Annual salary (USD)<input type="number" name="salary" min="0" step="0.01" required value="{{ "%.2f"|format(employee.salary_cents / 100) if employee else request.form.get('salary', '') }}"></label>
+  <div class="form-actions"><button class="button primary" type="submit" {% if not departments %}disabled{% endif %}>Save employee</button><a class="button quiet" href="{{ url_for('employees') }}">Cancel</a></div>
+</form>
+</section>
+{% endblock %}

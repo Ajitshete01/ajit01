@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Attendance{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">DAILY OPERATIONS</p><h1>Attendance</h1><p class="muted">Log daily status and working hours.</p></div></div>
+<div class="split-layout">
+  <section class="panel"><div class="panel-heading"><div><h2>Recent records</h2><p class="muted">Latest 200 attendance entries.</p></div></div>
+  {% if records %}<div class="table-wrap"><table><thead><tr><th>Employee</th><th>Date</th><th>Status</th><th>Check-in</th><th>Check-out</th></tr></thead><tbody>{% for record in records %}<tr><td class="strong">{{ record.first_name }} {{ record.last_name }}</td><td>{{ record.work_date }}</td><td><span class="badge">{{ record.status }}</span></td><td>{{ record.check_in or "—" }}</td><td>{{ record.check_out or "—" }}</td></tr>{% endfor %}</tbody></table></div>{% else %}<div class="empty-state"><p>No attendance records yet.</p></div>{% endif %}</section>
+  <section class="panel form-panel"><div class="panel-heading"><div><h2>Log attendance</h2><p class="muted">Saving the same employee and date updates that entry.</p></div></div>
+  {% if employees %}<form method="post" class="stack-form"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><label>Employee<select name="employee_id" required><option value="">Select employee</option>{% for employee in employees %}<option value="{{ employee.id }}">{{ employee.first_name }} {{ employee.last_name }}</option>{% endfor %}</select></label><label>Work date<input type="date" name="work_date" required value="{{ request.form.get('work_date', today) }}"></label><label>Status<select name="status" required><option>Present</option><option>Remote</option><option>Sick</option><option>Vacation</option></select></label><div class="form-grid"><label>Check-in<input type="time" name="check_in" value="{{ request.form.get('check_in', '') }}"></label><label>Check-out<input type="time" name="check_out" value="{{ request.form.get('check_out', '') }}"></label></div><button class="button primary" type="submit">Save attendance</button></form>{% else %}<div class="empty-state"><p>Add an active employee before logging attendance.</p><a class="text-link" href="{{ url_for('new_employee') }}">Add employee →</a></div>{% endif %}</section>
+</div>
+{% endblock %}

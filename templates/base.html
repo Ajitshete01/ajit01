@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}PeopleDesk{% endblock %} · PeopleDesk HR</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="{{ url_for('dashboard') }}"><span class="brand-mark">P</span><span>PeopleDesk<small>HR workspace</small></span></a>
+    <nav aria-label="Main navigation">
+      <a href="{{ url_for('dashboard') }}" class="{% if request.endpoint == 'dashboard' %}active{% endif %}">Overview</a>
+      <a href="{{ url_for('employees') }}" class="{% if request.endpoint in ('employees', 'new_employee', 'edit_employee') %}active{% endif %}">Employees</a>
+      <a href="{{ url_for('departments') }}" class="{% if request.endpoint == 'departments' %}active{% endif %}">Departments</a>
+      <a href="{{ url_for('leave') }}" class="{% if request.endpoint in ('leave', 'decide_leave') %}active{% endif %}">Leave</a>
+      <a href="{{ url_for('attendance') }}" class="{% if request.endpoint == 'attendance' %}active{% endif %}">Attendance</a>
+      <a href="{{ url_for('payroll') }}" class="{% if request.endpoint in ('payroll', 'mark_payroll_paid') %}active{% endif %}">Payroll</a>
+    </nav>
+    <div class="sidebar-note">Private, local-first workspace<br>Data stays in your SQLite file.</div>
+  </aside>
+  <main class="main">
+    <header class="topbar"><span>People operations</span><span class="today">{{ today_label }}</span></header>
+    <section class="page">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}<div class="messages">{% for category, message in messages %}<div class="notice {{ category }}">{{ message }}</div>{% endfor %}</div>{% endif %}
+      {% endwith %}
+      {% block content %}{% endblock %}
+    </section>
+  </main>
+</body>
+</html>

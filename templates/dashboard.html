@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Overview{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">OVERVIEW</p><h1>Good morning</h1><p class="muted">A clear view of your people operations.</p></div><a class="button primary" href="{{ url_for('new_employee') }}">＋ Add employee</a></div>
+<div class="stat-grid">
+  <article class="stat-card"><span>Active employees</span><strong>{{ stats.employees }}</strong><small>Across your organization</small></article>
+  <article class="stat-card"><span>Departments</span><strong>{{ stats.departments }}</strong><small>Teams and functions</small></article>
+  <article class="stat-card"><span>Leave to review</span><strong>{{ stats.pending_leave }}</strong><small>Pending requests</small></article>
+  <article class="stat-card"><span>Attendance today</span><strong>{{ stats.today_attendance }}</strong><small>Records logged today</small></article>
+</div>
+<section class="panel">
+  <div class="panel-heading"><div><h2>Leave requests to review</h2><p class="muted">Approve or reject pending time off.</p></div><a class="text-link" href="{{ url_for('leave') }}">All requests →</a></div>
+  {% if pending_requests %}
+  <div class="table-wrap"><table><thead><tr><th>Employee</th><th>Leave type</th><th>Dates</th><th>Decision</th></tr></thead><tbody>
+  {% for item in pending_requests %}<tr><td class="strong">{{ item.first_name }} {{ item.last_name }}</td><td>{{ item.leave_type }}</td><td>{{ item.start_date }} – {{ item.end_date }}</td><td><form class="inline-actions" method="post" action="{{ url_for('decide_leave', request_id=item.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="button small primary" name="decision" value="Approved">Approve</button><button class="button small quiet" name="decision" value="Rejected">Reject</button></form></td></tr>{% endfor %}
+  </tbody></table></div>
+  {% else %}<div class="empty-state"><span class="empty-icon">✓</span><p>You're all caught up. No leave requests need review.</p></div>{% endif %}
+</section>
+<p class="disclaimer">This local MVP stores HR data on this computer. Keep the database file private and back it up securely.</p>
+{% endblock %}

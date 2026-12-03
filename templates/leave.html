@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Leave{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">TIME OFF</p><h1>Leave management</h1><p class="muted">Submit requests and track decisions.</p></div></div>
+<div class="split-layout">
+  <section class="panel"><div class="panel-heading"><div><h2>Requests</h2><p class="muted">Review pending and past leave.</p></div></div>
+  {% if requests %}<div class="table-wrap"><table><thead><tr><th>Employee</th><th>Type</th><th>Dates</th><th>Reason</th><th>Status</th><th>Action</th></tr></thead><tbody>
+  {% for item in requests %}<tr><td class="strong">{{ item.first_name }} {{ item.last_name }}</td><td>{{ item.leave_type }}</td><td>{{ item.start_date }}<br><span class="muted">to {{ item.end_date }}</span></td><td>{{ item.reason or "—" }}</td><td><span class="badge {{ item.status|lower }}">{{ item.status }}</span></td><td>{% if item.status == "Pending" %}<form class="inline-actions" method="post" action="{{ url_for('decide_leave', request_id=item.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="text-button" name="decision" value="Approved">Approve</button><button class="text-button danger-text" name="decision" value="Rejected">Reject</button></form>{% else %}—{% endif %}</td></tr>{% endfor %}
+  </tbody></table></div>{% else %}<div class="empty-state"><p>No leave requests have been recorded.</p></div>{% endif %}</section>
+  <section class="panel form-panel"><div class="panel-heading"><div><h2>New request</h2><p class="muted">Record time off for an employee.</p></div></div>
+  {% if employees %}<form method="post" class="stack-form"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><label>Employee<select name="employee_id" required><option value="">Select employee</option>{% for employee in employees %}<option value="{{ employee.id }}">{{ employee.first_name }} {{ employee.last_name }}</option>{% endfor %}</select></label><label>Leave type<input name="leave_type" required maxlength="80" placeholder="e.g. Annual leave"></label><div class="form-grid"><label>Start date<input type="date" name="start_date" required value="{{ request.form.get('start_date', today) }}"></label><label>End date<input type="date" name="end_date" required value="{{ request.form.get('end_date', today) }}"></label></div><label>Reason<textarea name="reason" rows="3" maxlength="500"></textarea></label><button class="button primary" type="submit">Submit request</button></form>{% else %}<div class="empty-state"><p>Add an active employee before submitting leave.</p><a class="text-link" href="{{ url_for('new_employee') }}">Add employee →</a></div>{% endif %}</section>
+</div>
+{% endblock %}
